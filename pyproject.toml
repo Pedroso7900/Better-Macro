@@ -6,7 +6,8 @@ authors = [
     { name = "Gabriel Pedroso" }
 ]
 dependencies = [
-    "flet"
+    "flet",
+    "openpyxl>=3.1,<4"
 ]
 description = "Central desktop para organizar planilhas Excel e acompanhar rotinas automatizadas."
 
