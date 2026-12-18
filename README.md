@@ -12,7 +12,7 @@ A proposta é centralizar as etapas em uma interface intuitiva, automatizar tare
 
 - Catálogo responsivo: cards de tamanho uniforme, gerados a partir de um registro central de rotinas.
 - Tela de configuração contextual, de acordo com a rotina escolhida.
-- **Excel to CSV:** seleção de arquivo .xlsx ou .xlsm, detecção automática do intervalo de dados da aba BDD e alternativa manual (por exemplo, A1:B24).
+- **Excel to CSV:** seleção de arquivo .xlsx .xlsm e .xlsb, detecção automática do intervalo de dados da aba bdd e alternativa manual (por exemplo, A1:B24).
 - Execução em segundo plano, sem bloquear o loop da interface.
 - Progresso por linhas processadas, estimativa de tempo restante, logs e cancelamento cooperativo.
 - CSV salvo na pasta de origem, sem alterar a planilha e sem sobrescrever resultados existentes.
@@ -84,6 +84,11 @@ python -m unittest discover -s tests -v
 ```
 
 Os testes cobrem intervalo automático e manual, células vazias e formatadas, CSV com acentos, preservação da origem, cancelamento, arquivos existentes, configuração do catálogo e atualização do estado. A execução de uma janela desktop permanece necessária para validar visualmente a interface.
+
+Planilha com 576423 linhas em 44.27 s. -> execução feita e medida pelo aplicativo
+Planilha com 576423 linhas em 55.11 s. -> execução feita e medida pelo VBA
+
+10.84s de ganho de tempo com Python
 
 ## Roadmap
 

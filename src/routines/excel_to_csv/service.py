@@ -12,7 +12,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import TextIO
 
-from openpyxl import load_workbook
+from .reader import open_excel_workbook
 
 from .config import CellRange, ExportConfig, SUPPORTED_EXTENSIONS, parse_range
 
@@ -82,7 +82,7 @@ def _open_output(source: Path) -> tuple[Path, TextIO]:
     """Reserve a new CSV without overwriting an existing file."""
     suffix = 0
     while True:
-        name = f"{source.stem}{'_' + str(suffix) if suffix else ''}.csv"
+        name = f"bdd_export.csv"
         target = source.with_name(name)
         try:
             return target, target.open("x", newline="", encoding="utf-8-sig")
@@ -106,13 +106,30 @@ def export_excel_to_csv(
     manual = None if config.automatic else parse_range(config.manual_range)
     _check_cancel(is_cancelled)
     on_progress(ProgressUpdate("loading", f"Carregando {source.name}..."))
-    workbook = load_workbook(source, read_only=True, data_only=True, keep_links=False)
+    workbook = open_excel_workbook(source)
     output_path = None
     try:
         _check_cancel(is_cancelled)
-        if config.sheet_name not in workbook.sheetnames:
-            raise ValueError(f"A aba {config.sheet_name} não foi encontrada no arquivo.")
-        worksheet = workbook[config.sheet_name]
+        sheet_name = next(
+            (
+                name
+                for name in workbook.sheetnames
+                if name.casefold() == config.sheet_name.strip().casefold()
+            ),
+            None
+        )
+
+        if sheet_name is None:
+
+            available_sheets = ", ".join(workbook.sheetnames)
+
+            raise ValueError(
+                f"A aba '{config.sheet_name}' não foi encontrada. "
+                f"Abas disponíveis: {available_sheets}"
+            )
+
+        worksheet = workbook[sheet_name]
+
         if manual is None:
             on_progress(ProgressUpdate("detecting", f"Detectando os limites da tabela na aba {config.sheet_name}..."))
             cell_range = detect_range(worksheet, is_cancelled)
@@ -177,7 +194,7 @@ def export_excel_to_csv(
                     last_event = now
         _check_cancel(is_cancelled)
         elapsed = perf_counter() - start
-        return ExportResult(output_path, config.sheet_name, cell_range, processed, elapsed)
+        return ExportResult(output_path, "bdd_export", cell_range, processed, elapsed)
     except BaseException:
         # Never leave an incomplete CSV or overwrite a previous export.
         if output_path is not None:
@@ -185,3 +202,4 @@ def export_excel_to_csv(
         raise
     finally:
         workbook.close()
+ 

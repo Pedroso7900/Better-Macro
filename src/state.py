@@ -25,6 +25,7 @@ class AppState:
         self.workbook_path = ""
         self.auto_range = True
         self.manual_range = "A1:B24"
+        self.sheet_name = "bdd"
         self.config_error = ""
         self.is_running = False
         self.cancellation_requested = False
@@ -48,6 +49,11 @@ class AppState:
         routine = ROUTINES_BY_KEY.get(self.selected_routine)
         return routine.title if routine else "Escolha uma rotina"
 
+    def set_sheet_name(self, value: str) -> None:
+        if not self.is_running:
+            self.sheet_name = value
+            self.config_error = ""
+
     def select_routine(self, key: str) -> bool:
         routine = ROUTINES_BY_KEY.get(key)
         if self.is_running or routine is None or not routine.available:
@@ -57,6 +63,7 @@ class AppState:
             self.workbook_path = ""
             self.auto_range = True
             self.manual_range = "A1:B24"
+            self.sheet_name = "bdd"
             self._reset_run()
         return True
 
@@ -112,7 +119,7 @@ class AppState:
         elif not self.workbook_path:
             self.config_error = "Escolha o arquivo Excel."
         elif Path(self.workbook_path).suffix.lower() not in SUPPORTED_EXTENSIONS:
-            self.config_error = "Selecione um arquivo .xlsx ou .xlsm."
+            self.config_error = "Selecione um arquivo .xlsx .xlsm ou .xlsb."
         elif not Path(self.workbook_path).is_file():
             self.config_error = "A planilha selecionada não foi encontrada."
         elif not self.auto_range:
@@ -151,6 +158,7 @@ class AppState:
         config = ExportConfig(
             source=Path(self.workbook_path),
             manual_range=None if self.auto_range else self.manual_range,
+            sheet_name=self.sheet_name.strip(),
         )
         self._reset_run()
         self._cancel_event.clear()

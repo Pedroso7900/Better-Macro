@@ -30,6 +30,7 @@ storage/
 # Dados privados, arquivos de trabalho e resultados
 *.xlsx
 *.xlsm
+*.xlsb
 *.xls
 *.csv
 !sample_data/demo.xlsx

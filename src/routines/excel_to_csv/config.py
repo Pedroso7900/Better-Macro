@@ -7,8 +7,8 @@ import re
 from openpyxl.utils.cell import get_column_letter, range_boundaries
 
 
-SHEET_NAME = "BDD"
-SUPPORTED_EXTENSIONS = (".xlsx", ".xlsm")
+SHEET_NAME = "bdd"
+SUPPORTED_EXTENSIONS = (".xlsx", ".xlsm", ".xlsb")
 # Absolute and relative cell references are both accepted, e.g. $A$1:$B$24.
 _RANGE_RE = re.compile(r"\$?[A-Z]{1,3}\$?[1-9][0-9]*(?::\$?[A-Z]{1,3}\$?[1-9][0-9]*)?", re.I)
 

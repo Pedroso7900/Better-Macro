@@ -73,7 +73,8 @@ def ExcelToCsvView():
                 ft.Row(
                     controls=[
                         ft.Icon(ft.Icons.GRID_ON, color=theme.Palette.SECONDARY),
-                        ft.Text(f"Aba de origem: {SHEET_NAME}", color=theme.Palette.TEXT),
+                        ft.TextField(label="nome da aba de origem", hint_text="Ex.: bdd", value=state.sheet_name, on_change=lambda e: state.set_sheet_name(e.control.value or ""),
+                                     disabled=locked, expand=True)
                     ],
                 ),
                 ft.Row(
