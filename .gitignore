@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environments / secrets
+.env
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Flet
+.flet/
+build/
+storage/
+
+# IDE
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+ 
+# Dados privados, arquivos de trabalho e resultados
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+!sample_data/demo.xlsx
+!sample_data/demo.csv
+data/
+output/
+logs/
