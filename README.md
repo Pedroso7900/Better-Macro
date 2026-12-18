@@ -26,9 +26,16 @@ A proposta é centralizar as etapas em uma interface intuitiva, automatizar tare
 ## Executar (Windows / PowerShell)
 
 ```powershell
+## Crie uma virtual enviorment para poder rodar a aplicação na sua máquina indivudalmente | (Pode ser que você não precise usar o "python" no começo do código)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install "flet==1.1.4" "flet-desktop==1.1.4"
+
+## Instale as bibliotecas via esse código
+pip install -r requirements.txt
+
+## Com isso você terá as dependências corretas inseridas no requirements para baixar de uma vez
+
+## Só executar o main agora para abrir a aplicação
 python src/main.py
 ```
 
