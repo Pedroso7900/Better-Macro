@@ -11,29 +11,23 @@ def ExecutionCard():
     state = ft.use_context(StateContext)
     page = ft.context.page
 
-    async def start_or_open():
-        if not state.workbook_path:
-            page.navigate("/planilhas")
-        else:
-            await state.run_demo()
+    def configure():
+        page.navigate("/planilhas" if state.selected_routine else "/rotinas")
 
-    def stop():
-        state.request_stop()
+    status, status_color = {
+        "running": ("EM EXECUÇÃO", theme.Palette.SECONDARY),
+        "done": ("CONCLUÍDA", theme.Palette.SUCCESS),
+        "stopped": ("INTERROMPIDA", theme.Palette.WARNING),
+        "error": ("FALHA", theme.Palette.ERROR),
+        "idle": ("PRONTO" if state.workbook_path else "AGUARDANDO", theme.Palette.MUTED),
+    }[state.run_status]
 
-    status = (
-        "EM EXECUÇÃO" if state.is_running else
-        "CONCLUÍDA" if state.run_status == "done" else
-        "PRONTO" if state.workbook_path else "SEM PLANILHA"
+    action = state.request_stop if state.is_running else configure
+    action_label = (
+        "Cancelando..." if state.cancellation_requested else
+        "Parar rotina" if state.is_running else
+        "Configurar rotina" if state.selected_routine else "Escolher rotina"
     )
-    status_color = (
-        theme.Palette.SUCCESS if state.run_status == "done" else
-        theme.Palette.SECONDARY if state.is_running else
-        theme.Palette.MUTED if state.workbook_path else theme.Palette.WARNING
-    )
-    action_label = "Parar rotina" if state.is_running else "Iniciar rotina"
-    action_icon = ft.Icons.STOP_CIRCLE if state.is_running else ft.Icons.PLAY_ARROW
-    action = stop if state.is_running else start_or_open
-
     return ft.Container(
         padding=theme.Space.XL,
         bgcolor=theme.Palette.SURFACE,
@@ -46,17 +40,12 @@ def ExecutionCard():
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     controls=[
                         ft.Column(
-                            tight=True,
+                            expand=True,
                             spacing=theme.Space.XS,
                             controls=[
                                 ft.Text("Rotina selecionada", color=theme.Palette.MUTED, theme_style=theme.Text.LABEL),
-                                ft.Row(
-                                    spacing=theme.Space.S,
-                                    controls=[
-                                        ft.Icon(ft.Icons.TABLE_CHART, color=theme.Palette.SECONDARY, size=theme.Size.ICON),
-                                        ft.Text(state.workbook_name or "Escolha uma planilha Excel", color=theme.Palette.TEXT, theme_style=theme.Text.TITLE, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
-                                    ],
-                                ),
+                                ft.Text(state.routine_title, color=theme.Palette.TEXT, theme_style=theme.Text.TITLE, max_lines=2, overflow=ft.TextOverflow.ELLIPSIS),
+                                ft.Text(state.workbook_name or "Nenhuma planilha selecionada", color=theme.Palette.MUTED, theme_style=theme.Text.BODY, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
                             ],
                         ),
                         ft.Container(
@@ -64,8 +53,7 @@ def ExecutionCard():
                             border_radius=theme.Radius.XL,
                             bgcolor=ft.Colors.with_opacity(0.12, status_color),
                             content=ft.Row(
-                                tight=True,
-                                spacing=theme.Space.S,
+                                tight=True, spacing=theme.Space.S,
                                 controls=[
                                     ft.Container(width=theme.Space.S, height=theme.Space.S, bgcolor=status_color, border_radius=theme.Radius.XL),
                                     ft.Text(status, color=status_color, theme_style=theme.Text.LABEL),
@@ -74,28 +62,24 @@ def ExecutionCard():
                         ),
                     ],
                 ),
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                    controls=[
-                        ft.Text(
-                            "A execução de demonstração simula as etapas; ela não altera o arquivo Excel.",
-                            color=theme.Palette.MUTED,
-                            theme_style=theme.Text.BODY,
-                            expand=True,
-                        ),
-                        ft.FilledButton(
-                            content=ft.Text(action_label),
-                            icon=action_icon,
-                            on_click=action,
-                            disabled=state.is_running and state.run_status != "running",
-                            style=ft.ButtonStyle(
-                                bgcolor=theme.Palette.PRIMARY if not state.is_running else theme.Palette.ERROR,
-                                color=theme.Palette.TEXT,
-                                padding=ft.Padding.symmetric(horizontal=theme.Space.XL, vertical=theme.Space.M),
-                            ),
-                        ),
-                    ],
+                *([
+                    ft.Row(
+                        controls=[
+                            ft.Icon(ft.Icons.CHECK_CIRCLE, color=theme.Palette.SUCCESS),
+                            ft.Text(f"Salvo em: {state.output_path}", color=theme.Palette.SUCCESS, selectable=True, expand=True),
+                        ],
+                    ),
+                ] if state.output_path else []),
+                ft.FilledButton(
+                    content=ft.Text(action_label),
+                    icon=ft.Icons.STOP_CIRCLE if state.is_running else ft.Icons.SETTINGS,
+                    on_click=action,
+                    disabled=state.cancellation_requested,
+                    style=ft.ButtonStyle(
+                        bgcolor=theme.Palette.ERROR if state.is_running else theme.Palette.PRIMARY,
+                        color=theme.Palette.TEXT,
+                        padding=ft.Padding.symmetric(horizontal=theme.Space.XL, vertical=theme.Space.M),
+                    ),
                 ),
             ],
         ),
@@ -105,7 +89,10 @@ def ExecutionCard():
 @ft.component
 def ProgressPanel():
     state = ft.use_context(StateContext)
-    remaining = f"~{state.eta_seconds} s" if state.is_running else "—"
+    if state.is_running:
+        remaining = f"~{state.eta_seconds} s" if state.eta_seconds is not None else "Calculando..."
+    else:
+        remaining = "0 s" if state.run_status == "done" else "—"
     status_color = theme.Palette.SUCCESS if state.run_status == "done" else theme.Palette.SECONDARY
     return ft.Container(
         padding=theme.Space.XL,
@@ -119,18 +106,21 @@ def ProgressPanel():
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     controls=[
                         ft.Column(
-                            tight=True,
+                            expand=True,
                             spacing=theme.Space.XS,
                             controls=[
                                 ft.Text("Progresso da rotina", color=theme.Palette.MUTED, theme_style=theme.Text.LABEL),
                                 ft.Text(state.active_step, color=theme.Palette.TEXT, theme_style=theme.Text.TITLE, max_lines=2),
                             ],
                         ),
-                        ft.Text(f"{state.progress}%", color=theme.Palette.PRIMARY, theme_style=theme.Text.DISPLAY, weight=ft.FontWeight.W_700),
+                        ft.Text(
+                            "..." if state.progress is None else f"{state.progress}%",
+                            color=theme.Palette.PRIMARY, theme_style=theme.Text.DISPLAY, weight=ft.FontWeight.W_700,
+                        ),
                     ],
                 ),
                 ft.ProgressBar(
-                    value=state.progress / 100,
+                    value=None if state.progress is None else state.progress / 100,
                     bar_height=theme.Size.PROGRESS,
                     color=theme.Palette.SECONDARY if state.run_status == "done" else theme.Palette.PRIMARY,
                     bgcolor=theme.Palette.BORDER,
@@ -139,24 +129,20 @@ def ProgressPanel():
                 ft.Row(
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     controls=[
-                        ft.Row(
-                            tight=True,
-                            spacing=theme.Space.S,
-                            controls=[
-                                ft.Icon(ft.Icons.BOLT, color=status_color, size=theme.Size.ICON),
-                                ft.Text("Execução concluída" if state.run_status == "done" else "Etapa atual", color=theme.Palette.MUTED, theme_style=theme.Text.LABEL),
-                            ],
+                        ft.Text(
+                            f"{state.processed_rows:,} / {state.total_rows:,} linhas".replace(",", ".") if state.total_rows else "Etapa atual",
+                            color=theme.Palette.MUTED, theme_style=theme.Text.LABEL,
                         ),
                         ft.Row(
-                            tight=True,
-                            spacing=theme.Space.S,
+                            tight=True, spacing=theme.Space.S,
                             controls=[
-                                ft.Icon(ft.Icons.SCHEDULE, color=theme.Palette.MUTED, size=theme.Size.ICON),
-                                ft.Text(f"Tempo restante  {remaining}", color=theme.Palette.MUTED, theme_style=theme.Text.LABEL),
+                                ft.Icon(ft.Icons.SCHEDULE, color=status_color, size=theme.Size.ICON),
+                                ft.Text(f"Tempo restante: {remaining}", color=theme.Palette.MUTED, theme_style=theme.Text.LABEL),
                             ],
                         ),
                     ],
                 ),
+                *([ft.Text(f"Tempo total: {state.elapsed_seconds:.2f} s", color=theme.Palette.SUCCESS, theme_style=theme.Text.LABEL)] if state.elapsed_seconds is not None else []),
             ],
         ),
     )

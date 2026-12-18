@@ -33,7 +33,6 @@ storage/
 *.xls
 *.csv
 !sample_data/demo.xlsx
-!sample_data/demo.csv
 data/
 output/
 logs/

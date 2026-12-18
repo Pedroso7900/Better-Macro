@@ -40,6 +40,7 @@ class Size:
     SIDEBAR = 228
     CONTENT = 1120
     LOGS = 250
+    ROUTINE_CARD = 302
     ICON = 22
     LARGE_ICON = 34
     PROGRESS = 12
