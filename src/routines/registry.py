@@ -26,6 +26,13 @@ ROUTINES = (
         description="Exporte a tabela da aba BDD para CSV na pasta de origem.",
         icon_name="IMPORT_EXPORT",
     ),
+    RoutineSpec(
+        key="actuals_consolidation",
+        title="Actuals Consolidation",
+        description="Atualize consultas e consolide indicadores financeiros.",
+        icon_name="ASSESSMENT",
+        available=True,
+    ),
 )
 
 ROUTINES_BY_KEY = {routine.key: routine for routine in ROUTINES}

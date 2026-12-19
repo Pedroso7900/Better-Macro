@@ -2,3 +2,4 @@ flet==1.1.4
 flet-desktop==1.1.4
 openpyxl>=3.1,<4
 python-calamine>=0.10,<1
+pywin32; sys_platform == "win32"

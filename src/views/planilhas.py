@@ -6,11 +6,15 @@ import theme
 from components.screen import Screen
 from routines.excel_to_csv.view import ExcelToCsvView
 from state import StateContext
-
+from routines.actuals_consolidation.view import (
+    ActualsConsolidationView
+)
 
 # Other routines can register their own form here without duplicating this screen.
 CONFIG_VIEWS = {
     "excel_to_csv": ExcelToCsvView,
+
+    "actuals_consolidation": ActualsConsolidationView,
 }
 
 

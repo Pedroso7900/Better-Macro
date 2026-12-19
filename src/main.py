@@ -3,6 +3,7 @@ import logging
 import flet as ft
 import theme
 from app import App
+from database.connection import initialize_database
 
 LOG_LEVEL = logging.INFO
 logging.basicConfig(format="%(levelname)s %(name)s: %(message)s")
@@ -17,5 +18,6 @@ def main(page: ft.Page):
     page.bgcolor = theme.Palette.BACKGROUND
     page.render_views(App)
 
+initialize_database()
 
 ft.run(main)
